@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsutae-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiTsutae",
+  "ontologySha256": "970f1da433f25b5b77310de158d924285994c9d66570730e854cf7b62181a1be",
+  "ontologyMetadataSha256": "af0a7852886696b5c963e286f1de35ceabfbc40fee2308f3661a75a5acc27530",
+  "sdkTreeSha256": "eae37ce98b93b3cccca4ce420bb9c64bebb06319ef10b43cda992176424e590b",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "c4a67d4b6383830c0f9247973c6cdf58113cdc458d76904c5cd1bfde531b659c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "7c2ec4c209f4bd8f2b7b84d49dedf76956115686bafdc04f2bfb24f2b950daad"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "1212394397e7f10d02a3da1c22a43a2817c0f35494a34d8db3267be5b70a8ed5"
+    },
+    {
+      "path": "sdk/ontology/actions/completeChassisAssembly.ts",
+      "sha256": "d1aae0b07c71a0542e860bf431ff4f8f45ed489eb1b0f89be9a4b650b6aceba4"
+    },
+    {
+      "path": "sdk/ontology/actions/gradeFinalQc.ts",
+      "sha256": "e5bc4c7e296d5699ccfca6a52692777cf0a36df6c5dce4af8a54a6f70e1f468a"
+    },
+    {
+      "path": "sdk/ontology/actions/logRecyclingIntake.ts",
+      "sha256": "96fd197c9c44e7ba7531ace5f503a57ffbb454209eaad481c26d5f6e992efba5"
+    },
+    {
+      "path": "sdk/ontology/actions/passAoiInspection.ts",
+      "sha256": "9f00a2815e305a8934a02b96dcd3ae929bd07a12b8d7e160207d77de4520e688"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDeviceOrder.ts",
+      "sha256": "072d4f75c6b8bb7501a1830da7c28193e4bc80a39b1bae67f08ad2563cef1268"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyFirmwareAttestation.ts",
+      "sha256": "f6df86c931ac2e2d2373587590945e53959a093ebb23779cfa5238eedc12cae5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "780301dcae44b7f6c244ef38308df1b06b1bd483bba1968921f38e31d8bb20b1"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "064c4fcce1c1b7af22d2934e0419912d5fc6b83e7ec579ffb02643e610a417cf"
+    },
+    {
+      "path": "sdk/ontology/objects/ChassisAssembly.ts",
+      "sha256": "be73d561223770881e0fc7c20d82ec8e1d90e4b0c9f350b9c9ba962dce6c3794"
+    },
+    {
+      "path": "sdk/ontology/objects/DeviceOrder.ts",
+      "sha256": "ddeb21d6d4c60bcb9a141da9a1d4e2926f0ed3402642eb68d5458deb6ed1e666"
+    },
+    {
+      "path": "sdk/ontology/objects/FinalQcRecord.ts",
+      "sha256": "55f140f8924f95648b28836e29e6b24c0c6858e123bd5528ba6b173747870db6"
+    },
+    {
+      "path": "sdk/ontology/objects/FirmwareLoadRecord.ts",
+      "sha256": "e741d7a143511b13a994e4d577974d95d18cd321c86242d07f7c0adf21d697ca"
+    },
+    {
+      "path": "sdk/ontology/objects/PcbSmtRecord.ts",
+      "sha256": "5e330a0b263a649933108e74bbc68876fc4a3fe4bf9996414d76d99ab3ffb5f2"
+    },
+    {
+      "path": "sdk/ontology/objects/RecyclingIntake.ts",
+      "sha256": "c39d4c4216a8ba714d70490f4fda613110e6db058e3628619d0da29fee57333b"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
