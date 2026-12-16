@@ -18,31 +18,28 @@ import type {
 
 export namespace ChassisAssembly {
   export type PropertyKeys =
-    | 'assemblyStage'
     | 'assemblyTimestamp'
+    | 'canonicalTargetId'
+    | 'chassisBatchId'
+    | 'chassisGrade'
     | 'createdAt'
-    | 'defectFlag'
+    | 'displayAttachmentVerified'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'materialLot'
-    | 'toleranceSpec'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'serialNumber'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly parentOrder: $SingleLinkAccessor<DeviceOrder>;
-    readonly pcbRecords: PcbSmtRecord.ObjectSet;
+    readonly pcbSmtRecords: PcbSmtRecord.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AssemblyStage'
-     */
-    readonly assemblyStage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +49,33 @@ export namespace ChassisAssembly {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChassisBatchId'
+     */
+    readonly chassisBatchId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChassisGrade'
+     */
+    readonly chassisGrade: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DefectFlag'
+     *   display name: 'DisplayAttachmentVerified'
      */
-    readonly defectFlag: $PropType['boolean'] | undefined;
+    readonly displayAttachmentVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +103,21 @@ export namespace ChassisAssembly {
     /**
      *   property status: active
      *
-     *   display name: 'MaterialLot'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly materialLot: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ToleranceSpec'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly toleranceSpec: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SerialNumber'
+     */
+    readonly serialNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface ChassisAssembly extends $ObjectTypeDefinition {
     strictProps: ChassisAssembly.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ChassisAssembly';
-    description: 'A physical chassis unit produced via HPDC Al casting (igata process), tracking material lot, dimensional tolerance, and assembly stage.';
+    description: 'A physical chassis assembly record for a Tsutae device, tracking HPDC aluminum chassis fabrication and attachment.';
     displayName: 'Chassis Assembly';
     icon: {
       type: 'blueprint';
@@ -148,25 +169,19 @@ export interface ChassisAssembly extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentOrder: $ObjectMetadata.Link<DeviceOrder, false>;
-      pcbRecords: $ObjectMetadata.Link<PcbSmtRecord, true>;
+      pcbSmtRecords: $ObjectMetadata.Link<PcbSmtRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AssemblyStage'
-       */
-      assemblyStage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +191,33 @@ export interface ChassisAssembly extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChassisBatchId'
+       */
+      chassisBatchId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChassisGrade'
+       */
+      chassisGrade: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DefectFlag'
+       *   display name: 'DisplayAttachmentVerified'
        */
-      defectFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      displayAttachmentVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +245,21 @@ export interface ChassisAssembly extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaterialLot'
+       *   display name: 'OntologyVerificationState'
        */
-      materialLot: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToleranceSpec'
+       *   display name: 'RepositoryAnchorId'
        */
-      toleranceSpec: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SerialNumber'
+       */
+      serialNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

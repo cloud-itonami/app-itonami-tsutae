@@ -18,37 +18,52 @@ import type {
 
 export namespace FirmwareLoadRecord {
   export type PropertyKeys =
-    | 'attestationSignature'
-    | 'bootloaderVersion'
+    | 'attestationDigest'
+    | 'attestationVerified'
+    | 'bootloaderLocked'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'firmwareVersion'
     | 'governanceStatus'
-    | 'loadDurationMs'
     | 'loadTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verified';
+    | 'validationDigest';
 
   export interface Links {
-    readonly parentPcb: $SingleLinkAccessor<PcbSmtRecord>;
-    readonly qcRecords: FinalQcRecord.ObjectSet;
+    readonly finalQcRecords: FinalQcRecord.ObjectSet;
+    readonly parentPcbSmtRecord: $SingleLinkAccessor<PcbSmtRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationSignature'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationSignature: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BootloaderVersion'
+     *   display name: 'AttestationVerified'
      */
-    readonly bootloaderVersion: $PropType['string'] | undefined;
+    readonly attestationVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BootloaderLocked'
+     */
+    readonly bootloaderLocked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +91,33 @@ export namespace FirmwareLoadRecord {
     /**
      *   property status: active
      *
+     *   display name: 'FirmwareVersion'
+     */
+    readonly firmwareVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoadDurationMs'
-     */
-    readonly loadDurationMs: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LoadTimestamp'
      */
     readonly loadTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +130,6 @@ export namespace FirmwareLoadRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Verified'
-     */
-    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +160,7 @@ export interface FirmwareLoadRecord extends $ObjectTypeDefinition {
     strictProps: FirmwareLoadRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FirmwareLoadRecord';
-    description: 'Firmware flashing record for a device unit, tracking bootloader version, attestation signature, and load verification status.';
+    description: 'A record of firmware flashing and attestation verification for a Tsutae device.';
     displayName: 'Firmware Load Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface FirmwareLoadRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentPcb: $ObjectMetadata.Link<PcbSmtRecord, false>;
-      qcRecords: $ObjectMetadata.Link<FinalQcRecord, true>;
+      finalQcRecords: $ObjectMetadata.Link<FinalQcRecord, true>;
+      parentPcbSmtRecord: $ObjectMetadata.Link<PcbSmtRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +185,27 @@ export interface FirmwareLoadRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationSignature'
+       *   display name: 'AttestationDigest'
        */
-      attestationSignature: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BootloaderVersion'
+       *   display name: 'AttestationVerified'
        */
-      bootloaderVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BootloaderLocked'
+       */
+      bootloaderLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +233,33 @@ export interface FirmwareLoadRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FirmwareVersion'
+       */
+      firmwareVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoadDurationMs'
-       */
-      loadDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LoadTimestamp'
        */
       loadTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +272,6 @@ export interface FirmwareLoadRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Verified'
-       */
-      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.FirmwareLoadRecord';
     status: 'ACTIVE';

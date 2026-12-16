@@ -11,29 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace passAoiInspection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    aoiPass: {
-      displayName: 'AoiPass';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    boardRevision: {
-      displayName: 'BoardRevision';
+    aoiInspectionResult: {
+      displayName: 'AoiInspectionResult';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    componentCount: {
-      displayName: 'ComponentCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    defectCount: {
+      displayName: 'DefectCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,16 +59,34 @@ export namespace passAoiInspection {
       nullable: false;
       type: 'string';
     };
-    reflowPeakTemp: {
-      displayName: 'ReflowPeakTemp';
+    isAoiPassed: {
+      displayName: 'IsAoiPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pcbBatchId: {
+      displayName: 'PcbBatchId';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     smtTimestamp: {
       displayName: 'SmtTimestamp';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -86,16 +104,16 @@ export namespace passAoiInspection {
   };
 
   /**
-   * Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.
+   * Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.
    */
   export interface Params {
-    readonly aoiPass?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly aoiInspectionResult: ActionParam.PrimitiveType<'string'>;
 
-    readonly boardRevision: ActionParam.PrimitiveType<'string'>;
-
-    readonly componentCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly defectCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +123,15 @@ export namespace passAoiInspection {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reflowPeakTemp: ActionParam.PrimitiveType<'double'>;
+    readonly isAoiPassed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly smtTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pcbBatchId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly smtTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace passAoiInspection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.
+     * Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: passAoiInspection.Params,
@@ -132,29 +156,32 @@ export namespace passAoiInspection {
 }
 
 /**
- * Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.
+ * Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [aoiPass]
- * @param {ActionParam.PrimitiveType<"string">} boardRevision
- * @param {ActionParam.PrimitiveType<"integer">} componentCount
+ * @param {ActionParam.PrimitiveType<"string">} aoiInspectionResult
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [defectCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} reflowPeakTemp
- * @param {ActionParam.PrimitiveType<"timestamp">} [smtTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAoiPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pcbBatchId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} smtTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface passAoiInspection extends ActionDefinition<passAoiInspection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'passAoiInspection';
-    description: 'Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.';
+    description: 'Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.';
     displayName: 'Pass AOI Inspection';
     modifiedEntities: {
       PcbSmtRecord: {

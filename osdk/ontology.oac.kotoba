@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-tsutae")
   (:iri-base "https://itonami.cloud/ns/tsutae-device-manufacturing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :tsutae-device-manufacturing/DeviceOrder
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/orderNumber :tsutae-device-manufacturing/quantity :tsutae-device-manufacturing/destinationRegion :tsutae-device-manufacturing/orderTimestamp :tsutae-device-manufacturing/fulfilled])
-    (:invariant "A device must pass through all eight cells (chassis-assembly, pcb-smt, firmware-load, display-attachment, final-qc, packaging, production-le")
-    (:meaning "governs the full production-to-recycling lifecycle of a Tsutae handheld communication device"))
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/orderCode :tsutae-device-manufacturing/quantity :tsutae-device-manufacturing/requestedDeliveryDate :tsutae-device-manufacturing/orderStatus :tsutae-device-manufacturing/isPriority])
+    (:invariant "An order must not transition to 'shipped' unless all linked chassis assemblies have passed final QC.")
+    (:meaning "governs the state transitions of a device order from registration through production to delivery"))
 
   (class :tsutae-device-manufacturing/ChassisAssembly
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/materialLot :tsutae-device-manufacturing/toleranceSpec :tsutae-device-manufacturing/assemblyStage :tsutae-device-manufacturing/assemblyTimestamp :tsutae-device-manufacturing/defectFlag])
-    (:invariant "No single vendor may supply more than 40% of any critical material category (iwakura SoC, igata HPDC Al, kanayama EOL Al) across active prod")
-    (:meaning "ensures the consumer electronics tier maintains vendor independence across silicon, chassis, and recovery suppliers"))
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/serialNumber :tsutae-device-manufacturing/chassisBatchId :tsutae-device-manufacturing/assemblyTimestamp :tsutae-device-manufacturing/displayAttachmentVerified :tsutae-device-manufacturing/chassisGrade])
+    (:invariant "A chassis assembly cannot be linked to a PCB SMT record unless displayAttachmentVerified is true.")
+    (:meaning "ensures chassis assemblies maintain structural and display attachment integrity through the production pipeline"))
 
   (class :tsutae-device-manufacturing/PcbSmtRecord
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/boardRevision :tsutae-device-manufacturing/componentCount :tsutae-device-manufacturing/reflowPeakTemp :tsutae-device-manufacturing/aoiPass :tsutae-device-manufacturing/smtTimestamp])
-    (:invariant "Every FirmwareLoadRecord must carry a valid attestationSignature traceable to the device attestation lexicon; unsigned firmware is rejected")
-    (:meaning "maintains cryptographic attestation continuity from bootloader through firmware load to final QC"))
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/pcbBatchId :tsutae-device-manufacturing/smtTimestamp :tsutae-device-manufacturing/aoiInspectionResult :tsutae-device-manufacturing/defectCount :tsutae-device-manufacturing/isAoiPassed])
+    (:invariant "A firmware load record must have attestationVerified equal to true before a final QC record can be created.")
+    (:meaning "enforces that firmware loaded onto a device passes cryptographic attestation before proceeding to final QC"))
 
   (class :tsutae-device-manufacturing/FirmwareLoadRecord
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/bootloaderVersion :tsutae-device-manufacturing/attestationSignature :tsutae-device-manufacturing/loadDurationMs :tsutae-device-manufacturing/loadTimestamp :tsutae-device-manufacturing/verified])
-    (:invariant "No device may ship with a locked bootloader; bootloaderVersion must permit user-modifiable firmware and the attestation chain must be public")
-    (:meaning "enforces the §2(d) prohibition on closed bootloader and IP locking practices"))
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/firmwareVersion :tsutae-device-manufacturing/loadTimestamp :tsutae-device-manufacturing/attestationDigest :tsutae-device-manufacturing/attestationVerified :tsutae-device-manufacturing/bootloaderLocked])
+    (:invariant "A recycling certificate cannot be issued unless recoveryRate is greater than 0.0 and deviceCondition is recorded.")
+    (:meaning "governs the issuance of recycling certificates and ensures material recovery accountability"))
 
   (class :tsutae-device-manufacturing/FinalQcRecord
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/qcGrade :tsutae-device-manufacturing/testPassCount :tsutae-device-manufacturing/testFailCount :tsutae-device-manufacturing/qcTimestamp :tsutae-device-manufacturing/qcPassed])
-    (:invariant "No production order may proceed if surveillance, addiction, or mass-production-at-any-cost indicators are flagged in the production ledger;")
-    (:meaning "applies §2(b), §2(c), and §2(e) ethical constraints to the manufacturing pipeline"))
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/qcTimestamp :tsutae-device-manufacturing/qcGrade :tsutae-device-manufacturing/qcResult :tsutae-device-manufacturing/inspectionScore :tsutae-device-manufacturing/isPackagingApproved])
+    (:invariant "Every device order must have at least one linked chassis assembly with a complete firmware load and final QC record chain.")
+    (:meaning "maintains consistency across the production ledger by ensuring all device orders have traceable assembly, firmware, and QC records"))
 
   (class :tsutae-device-manufacturing/RecyclingIntake
     (:extends [:kotoba/Resource])
-    (:implements [:tsutae-device-manufacturing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsutae-device-manufacturing/entityId)
-    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/deviceSerial :tsutae-device-manufacturing/recoveryYield :tsutae-device-manufacturing/intakeTimestamp :tsutae-device-manufacturing/hazardousMaterial :tsutae-device-manufacturing/recoveryMethod])
+    (:required [:tsutae-device-manufacturing/entityId :tsutae-device-manufacturing/intakeTimestamp :tsutae-device-manufacturing/recoveryRate :tsutae-device-manufacturing/recyclingCertificateId :tsutae-device-manufacturing/deviceCondition :tsutae-device-manufacturing/isCertificateIssued])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "End-of-life device intake record for Kanayama EOL aluminum recovery, tracking material composition and recovery yield."))
+    (:meaning "A record of device recycling intake, tracking end-of-life device return and material recovery."))
 
-  (relation :tsutae-device-manufacturing/deviceOrderContainsChassis
+  (relation :tsutae-device-manufacturing/deviceOrderContainsChassisAssembly
     (:from :tsutae-device-manufacturing/DeviceOrder)
     (:to :tsutae-device-manufacturing/ChassisAssembly)
     (:foreign-key :tsutae-device-manufacturing/entityId))
 
-  (relation :tsutae-device-manufacturing/chassisAssemblyReceivesPcb
+  (relation :tsutae-device-manufacturing/chassisAssemblyHasPcbSmtRecord
     (:from :tsutae-device-manufacturing/ChassisAssembly)
     (:to :tsutae-device-manufacturing/PcbSmtRecord)
     (:foreign-key :tsutae-device-manufacturing/entityId))
 
-  (relation :tsutae-device-manufacturing/pcbRecordFlashedWithFirmware
+  (relation :tsutae-device-manufacturing/pcbSmtRecordHasFirmwareLoadRecord
     (:from :tsutae-device-manufacturing/PcbSmtRecord)
     (:to :tsutae-device-manufacturing/FirmwareLoadRecord)
     (:foreign-key :tsutae-device-manufacturing/entityId))
 
-  (relation :tsutae-device-manufacturing/firmwareRecordInspectedAtQc
+  (relation :tsutae-device-manufacturing/firmwareLoadRecordHasFinalQcRecord
     (:from :tsutae-device-manufacturing/FirmwareLoadRecord)
     (:to :tsutae-device-manufacturing/FinalQcRecord)
     (:foreign-key :tsutae-device-manufacturing/entityId))
 
-  (relation :tsutae-device-manufacturing/qcRecordRecycledAtIntake
+  (relation :tsutae-device-manufacturing/finalQcRecordHasRecyclingIntake
     (:from :tsutae-device-manufacturing/FinalQcRecord)
     (:to :tsutae-device-manufacturing/RecyclingIntake)
     (:foreign-key :tsutae-device-manufacturing/entityId))
+
+  (cross-relation :tsutae-device-manufacturing/tsutaeDeviceManufacturingToRepositoryAnchor
+    (:from :tsutae-device-manufacturing/DeviceOrder)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :tsutae-device-manufacturing/repositoryAnchorId))
+
+  (cross-relation :tsutae-device-manufacturing/tsutaeDeviceManufacturingToCanonicalParent
+    (:from :tsutae-device-manufacturing/DeviceOrder)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :tsutae-device-manufacturing/canonicalTargetId))
 
   (action :tsutae-device-manufacturing/register-device-order
     (:target :tsutae-device-manufacturing/DeviceOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new DeviceOrder record from an incoming purchase order, validating quantity and destination region against the production ledger."))
+    (:meaning "Registers a new device order into the Tsutae production pipeline, assigning an order code and setting initial status."))
 
   (action :tsutae-device-manufacturing/complete-chassis-assembly
     (:target :tsutae-device-manufacturing/ChassisAssembly)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage."))
+    (:meaning "Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade."))
 
   (action :tsutae-device-manufacturing/pass-aoi-inspection
     (:target :tsutae-device-manufacturing/PcbSmtRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load."))
+    (:meaning "Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status."))
 
   (action :tsutae-device-manufacturing/verify-firmware-attestation
     (:target :tsutae-device-manufacturing/FirmwareLoadRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validates the cryptographic attestation signature on a FirmwareLoadRecord against the device attestation lexicon and marks it as verified."))
+    (:meaning "Verifies the firmware attestation digest for a firmware load record and records the verification outcome."))
 
   (action :tsutae-device-manufacturing/grade-final-qc
     (:target :tsutae-device-manufacturing/FinalQcRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results."))
+    (:meaning "Assigns a final quality control grade and inspection score to a completed device, determining packaging approval."))
 
   (action :tsutae-device-manufacturing/log-recycling-intake
     (:target :tsutae-device-manufacturing/RecyclingIntake)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking."))
+    (:meaning "Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate."))
 
 )

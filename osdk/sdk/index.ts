@@ -16,6 +16,8 @@ export {
   DeviceOrder,
   FinalQcRecord,
   FirmwareLoadRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PcbSmtRecord,
   RecyclingIntake,
 } from './ontology/objects.js';

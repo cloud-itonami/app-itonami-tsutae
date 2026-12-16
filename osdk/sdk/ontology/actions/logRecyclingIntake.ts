@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace logRecyclingIntake {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    deviceSerial: {
-      displayName: 'DeviceSerial';
+    deviceCondition: {
+      displayName: 'DeviceCondition';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -47,29 +53,41 @@ export namespace logRecyclingIntake {
       nullable: false;
       type: 'string';
     };
-    hazardousMaterial: {
-      displayName: 'HazardousMaterial';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     intakeTimestamp: {
       displayName: 'IntakeTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    recoveryMethod: {
-      displayName: 'RecoveryMethod';
+    isCertificateIssued: {
+      displayName: 'IsCertificateIssued';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    recoveryYield: {
-      displayName: 'RecoveryYield';
+    recoveryRate: {
+      displayName: 'RecoveryRate';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    recyclingCertificateId: {
+      displayName: 'RecyclingCertificateId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace logRecyclingIntake {
   };
 
   /**
-   * Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.
+   * Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deviceSerial: ActionParam.PrimitiveType<'string'>;
+    readonly deviceCondition?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace logRecyclingIntake {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hazardousMaterial?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly intakeTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly recoveryMethod?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isCertificateIssued?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recoveryYield: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recoveryRate: ActionParam.PrimitiveType<'double'>;
+
+    readonly recyclingCertificateId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace logRecyclingIntake {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.
+     * Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: logRecyclingIntake.Params,
@@ -132,29 +156,32 @@ export namespace logRecyclingIntake {
 }
 
 /**
- * Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.
+ * Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} deviceSerial
+ * @param {ActionParam.PrimitiveType<"string">} [deviceCondition]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hazardousMaterial]
  * @param {ActionParam.PrimitiveType<"timestamp">} intakeTimestamp
- * @param {ActionParam.PrimitiveType<"string">} [recoveryMethod]
- * @param {ActionParam.PrimitiveType<"double">} recoveryYield
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCertificateIssued]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} recoveryRate
+ * @param {ActionParam.PrimitiveType<"string">} recyclingCertificateId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface logRecyclingIntake extends ActionDefinition<logRecyclingIntake.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'logRecyclingIntake';
-    description: 'Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.';
+    description: 'Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.';
     displayName: 'Log Recycling Intake';
     modifiedEntities: {
       RecyclingIntake: {

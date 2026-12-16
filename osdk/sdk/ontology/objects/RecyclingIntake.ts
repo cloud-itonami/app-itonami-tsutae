@@ -17,24 +17,33 @@ import type {
 
 export namespace RecyclingIntake {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deviceSerial'
+    | 'deviceCondition'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hazardousMaterial'
     | 'intakeTimestamp'
-    | 'recoveryMethod'
-    | 'recoveryYield'
+    | 'isCertificateIssued'
+    | 'ontologyVerificationState'
+    | 'recoveryRate'
+    | 'recyclingCertificateId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentQc: $SingleLinkAccessor<FinalQcRecord>;
+    readonly parentFinalQcRecord: $SingleLinkAccessor<FinalQcRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +53,9 @@ export namespace RecyclingIntake {
     /**
      *   property status: active
      *
-     *   display name: 'DeviceSerial'
+     *   display name: 'DeviceCondition'
      */
-    readonly deviceSerial: $PropType['string'] | undefined;
+    readonly deviceCondition: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +83,39 @@ export namespace RecyclingIntake {
     /**
      *   property status: active
      *
-     *   display name: 'HazardousMaterial'
-     */
-    readonly hazardousMaterial: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IntakeTimestamp'
      */
     readonly intakeTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecoveryMethod'
+     *   display name: 'IsCertificateIssued'
      */
-    readonly recoveryMethod: $PropType['string'] | undefined;
+    readonly isCertificateIssued: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecoveryYield'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recoveryYield: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecoveryRate'
+     */
+    readonly recoveryRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecyclingCertificateId'
+     */
+    readonly recyclingCertificateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface RecyclingIntake extends $ObjectTypeDefinition {
     strictProps: RecyclingIntake.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RecyclingIntake';
-    description: 'End-of-life device intake record for Kanayama EOL aluminum recovery, tracking material composition and recovery yield.';
+    description: 'A record of device recycling intake, tracking end-of-life device return and material recovery.';
     displayName: 'Recycling Intake';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface RecyclingIntake extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentQc: $ObjectMetadata.Link<FinalQcRecord, false>;
+      parentFinalQcRecord: $ObjectMetadata.Link<FinalQcRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +194,9 @@ export interface RecyclingIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeviceSerial'
+       *   display name: 'DeviceCondition'
        */
-      deviceSerial: $PropertyDef<'string', 'nullable', 'single'>;
+      deviceCondition: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,39 @@ export interface RecyclingIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HazardousMaterial'
-       */
-      hazardousMaterial: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IntakeTimestamp'
        */
       intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecoveryMethod'
+       *   display name: 'IsCertificateIssued'
        */
-      recoveryMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      isCertificateIssued: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecoveryYield'
+       *   display name: 'OntologyVerificationState'
        */
-      recoveryYield: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecoveryRate'
+       */
+      recoveryRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecyclingCertificateId'
+       */
+      recyclingCertificateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
