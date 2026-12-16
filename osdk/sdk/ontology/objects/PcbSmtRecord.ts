@@ -18,49 +18,52 @@ import type {
 
 export namespace PcbSmtRecord {
   export type PropertyKeys =
-    | 'aoiPass'
-    | 'boardRevision'
-    | 'componentCount'
+    | 'aoiInspectionResult'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'defectCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reflowPeakTemp'
+    | 'isAoiPassed'
+    | 'ontologyVerificationState'
+    | 'pcbBatchId'
+    | 'repositoryAnchorId'
     | 'smtTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly firmwareRecords: FirmwareLoadRecord.ObjectSet;
-    readonly parentChassis: $SingleLinkAccessor<ChassisAssembly>;
+    readonly firmwareLoadRecords: FirmwareLoadRecord.ObjectSet;
+    readonly parentChassisAssembly: $SingleLinkAccessor<ChassisAssembly>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AoiPass'
+     *   display name: 'AoiInspectionResult'
      */
-    readonly aoiPass: $PropType['boolean'] | undefined;
+    readonly aoiInspectionResult: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BoardRevision'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly boardRevision: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ComponentCount'
-     */
-    readonly componentCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DefectCount'
+     */
+    readonly defectCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +91,27 @@ export namespace PcbSmtRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ReflowPeakTemp'
+     *   display name: 'IsAoiPassed'
      */
-    readonly reflowPeakTemp: $PropType['double'] | undefined;
+    readonly isAoiPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PcbBatchId'
+     */
+    readonly pcbBatchId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface PcbSmtRecord extends $ObjectTypeDefinition {
     strictProps: PcbSmtRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PcbSmtRecord';
-    description: 'Printed circuit board surface-mount technology production record tracking component placement, reflow profile, and AOI inspection results.';
+    description: 'A printed circuit board surface-mount technology record tracking component placement and soldering for a Tsutae device.';
     displayName: 'PCB SMT Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface PcbSmtRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      firmwareRecords: $ObjectMetadata.Link<FirmwareLoadRecord, true>;
-      parentChassis: $ObjectMetadata.Link<ChassisAssembly, false>;
+      firmwareLoadRecords: $ObjectMetadata.Link<FirmwareLoadRecord, true>;
+      parentChassisAssembly: $ObjectMetadata.Link<ChassisAssembly, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,27 +185,27 @@ export interface PcbSmtRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AoiPass'
+       *   display name: 'AoiInspectionResult'
        */
-      aoiPass: $PropertyDef<'boolean', 'nullable', 'single'>;
+      aoiInspectionResult: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BoardRevision'
+       *   display name: 'CanonicalTargetId'
        */
-      boardRevision: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ComponentCount'
-       */
-      componentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DefectCount'
+       */
+      defectCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +233,27 @@ export interface PcbSmtRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReflowPeakTemp'
+       *   display name: 'IsAoiPassed'
        */
-      reflowPeakTemp: $PropertyDef<'double', 'nullable', 'single'>;
+      isAoiPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PcbBatchId'
+       */
+      pcbBatchId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

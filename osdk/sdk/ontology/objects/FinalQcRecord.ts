@@ -18,25 +18,34 @@ import type {
 
 export namespace FinalQcRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'inspectionScore'
+    | 'isPackagingApproved'
+    | 'ontologyVerificationState'
     | 'qcGrade'
-    | 'qcPassed'
+    | 'qcResult'
     | 'qcTimestamp'
-    | 'testFailCount'
-    | 'testPassCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentFirmware: $SingleLinkAccessor<FirmwareLoadRecord>;
+    readonly parentFirmwareLoadRecord: $SingleLinkAccessor<FirmwareLoadRecord>;
     readonly recyclingIntakes: RecyclingIntake.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +79,33 @@ export namespace FinalQcRecord {
     /**
      *   property status: active
      *
+     *   display name: 'InspectionScore'
+     */
+    readonly inspectionScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsPackagingApproved'
+     */
+    readonly isPackagingApproved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'QcGrade'
      */
     readonly qcGrade: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QcPassed'
+     *   display name: 'QcResult'
      */
-    readonly qcPassed: $PropType['boolean'] | undefined;
+    readonly qcResult: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +115,9 @@ export namespace FinalQcRecord {
     /**
      *   property status: active
      *
-     *   display name: 'TestFailCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly testFailCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TestPassCount'
-     */
-    readonly testPassCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface FinalQcRecord extends $ObjectTypeDefinition {
     strictProps: FinalQcRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FinalQcRecord';
-    description: 'Final quality control inspection record for a completed device, covering display attachment, functional tests, and cosmetic grading.';
+    description: 'A final quality control record for a completed Tsutae device, capturing inspection results and disposition.';
     displayName: 'Final QC Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface FinalQcRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentFirmware: $ObjectMetadata.Link<FirmwareLoadRecord, false>;
+      parentFirmwareLoadRecord: $ObjectMetadata.Link<FirmwareLoadRecord, false>;
       recyclingIntakes: $ObjectMetadata.Link<RecyclingIntake, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +221,33 @@ export interface FinalQcRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'InspectionScore'
+       */
+      inspectionScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsPackagingApproved'
+       */
+      isPackagingApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'QcGrade'
        */
       qcGrade: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QcPassed'
+       *   display name: 'QcResult'
        */
-      qcPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      qcResult: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +257,9 @@ export interface FinalQcRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TestFailCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      testFailCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TestPassCount'
-       */
-      testPassCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

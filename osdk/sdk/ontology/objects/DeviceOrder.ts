@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ChassisAssembly } from './ChassisAssembly.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +19,41 @@ import type {
 
 export namespace DeviceOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'destinationRegion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fulfilled'
     | 'governanceStatus'
-    | 'orderNumber'
-    | 'orderTimestamp'
+    | 'isPriority'
+    | 'ontologyVerificationState'
+    | 'orderCode'
+    | 'orderStatus'
     | 'quantity'
+    | 'repositoryAnchorId'
+    | 'requestedDeliveryDate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly chassisAssemblies: ChassisAssembly.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DestinationRegion'
+     *   display name: 'CreatedAt'
      */
-    readonly destinationRegion: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +75,51 @@ export namespace DeviceOrder {
     /**
      *   property status: active
      *
-     *   display name: 'Fulfilled'
-     */
-    readonly fulfilled: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderNumber'
+     *   display name: 'IsPriority'
      */
-    readonly orderNumber: $PropType['string'] | undefined;
+    readonly isPriority: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly orderTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrderCode'
+     */
+    readonly orderCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrderStatus'
+     */
+    readonly orderStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Quantity'
      */
     readonly quantity: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestedDeliveryDate'
+     */
+    readonly requestedDeliveryDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +162,7 @@ export interface DeviceOrder extends $ObjectTypeDefinition {
     strictProps: DeviceOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeviceOrder';
-    description: 'A purchase order for one or more Tsutae handheld communication devices, tracking quantity, destination, and fulfillment status.';
+    description: 'A customer or internal order for a Tsutae handheld communication device, tracking procurement through production.';
     displayName: 'Device Order';
     icon: {
       type: 'blueprint';
@@ -146,13 +171,15 @@ export interface DeviceOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       chassisAssemblies: $ObjectMetadata.Link<ChassisAssembly, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +188,15 @@ export interface DeviceOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DestinationRegion'
+       *   display name: 'CreatedAt'
        */
-      destinationRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +218,51 @@ export interface DeviceOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Fulfilled'
-       */
-      fulfilled: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderNumber'
+       *   display name: 'IsPriority'
        */
-      orderNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      isPriority: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      orderTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrderCode'
+       */
+      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrderStatus'
+       */
+      orderStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Quantity'
        */
       quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestedDeliveryDate'
+       */
+      requestedDeliveryDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace gradeFinalQc {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,47 @@ export namespace gradeFinalQc {
       nullable: false;
       type: 'string';
     };
+    inspectionScore: {
+      displayName: 'InspectionScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    isPackagingApproved: {
+      displayName: 'IsPackagingApproved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     qcGrade: {
       displayName: 'QcGrade';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    qcPassed: {
-      displayName: 'QcPassed';
+    qcResult: {
+      displayName: 'QcResult';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'string';
     };
     qcTimestamp: {
       displayName: 'QcTimestamp';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    testFailCount: {
-      displayName: 'TestFailCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    testPassCount: {
-      displayName: 'TestPassCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace gradeFinalQc {
   };
 
   /**
-   * Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.
+   * Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +119,19 @@ export namespace gradeFinalQc {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly inspectionScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly isPackagingApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly qcGrade: ActionParam.PrimitiveType<'string'>;
 
-    readonly qcPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly qcResult: ActionParam.PrimitiveType<'string'>;
 
-    readonly qcTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly qcTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly testFailCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly testPassCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace gradeFinalQc {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.
+     * Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: gradeFinalQc.Params,
@@ -132,29 +156,32 @@ export namespace gradeFinalQc {
 }
 
 /**
- * Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.
+ * Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"double">} [inspectionScore]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPackagingApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} qcGrade
- * @param {ActionParam.PrimitiveType<"boolean">} [qcPassed]
- * @param {ActionParam.PrimitiveType<"timestamp">} [qcTimestamp]
- * @param {ActionParam.PrimitiveType<"integer">} testFailCount
- * @param {ActionParam.PrimitiveType<"integer">} testPassCount
+ * @param {ActionParam.PrimitiveType<"string">} qcResult
+ * @param {ActionParam.PrimitiveType<"timestamp">} qcTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface gradeFinalQc extends ActionDefinition<gradeFinalQc.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'gradeFinalQc';
-    description: 'Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.';
+    description: 'Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.';
     displayName: 'Grade Final QC';
     modifiedEntities: {
       FinalQcRecord: {

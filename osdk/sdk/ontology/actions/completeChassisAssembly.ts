@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace completeChassisAssembly {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assemblyStage: {
-      displayName: 'AssemblyStage';
+    assemblyTimestamp: {
+      displayName: 'AssemblyTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chassisBatchId: {
+      displayName: 'ChassisBatchId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    assemblyTimestamp: {
-      displayName: 'AssemblyTimestamp';
+    chassisGrade: {
+      displayName: 'ChassisGrade';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,8 +41,8 @@ export namespace completeChassisAssembly {
       nullable: false;
       type: 'timestamp';
     };
-    defectFlag: {
-      displayName: 'DefectFlag';
+    displayAttachmentVerified: {
+      displayName: 'DisplayAttachmentVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -59,14 +71,20 @@ export namespace completeChassisAssembly {
       nullable: false;
       type: 'string';
     };
-    materialLot: {
-      displayName: 'MaterialLot';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    toleranceSpec: {
-      displayName: 'ToleranceSpec';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    serialNumber: {
+      displayName: 'SerialNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,16 +104,20 @@ export namespace completeChassisAssembly {
   };
 
   /**
-   * Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.
+   * Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.
    */
   export interface Params {
-    readonly assemblyStage: ActionParam.PrimitiveType<'string'>;
+    readonly assemblyTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly assemblyTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chassisBatchId: ActionParam.PrimitiveType<'string'>;
+
+    readonly chassisGrade?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly defectFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly displayAttachmentVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +127,11 @@ export namespace completeChassisAssembly {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly materialLot: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly toleranceSpec: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly serialNumber: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace completeChassisAssembly {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.
+     * Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: completeChassisAssembly.Params,
@@ -132,29 +156,32 @@ export namespace completeChassisAssembly {
 }
 
 /**
- * Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.
+ * Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assemblyStage
- * @param {ActionParam.PrimitiveType<"timestamp">} [assemblyTimestamp]
+ * @param {ActionParam.PrimitiveType<"timestamp">} assemblyTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} chassisBatchId
+ * @param {ActionParam.PrimitiveType<"string">} [chassisGrade]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} [defectFlag]
+ * @param {ActionParam.PrimitiveType<"boolean">} [displayAttachmentVerified]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} materialLot
- * @param {ActionParam.PrimitiveType<"string">} toleranceSpec
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} serialNumber
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface completeChassisAssembly extends ActionDefinition<completeChassisAssembly.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'completeChassisAssembly';
-    description: 'Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.';
+    description: 'Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.';
     displayName: 'Complete Chassis Assembly';
     modifiedEntities: {
       ChassisAssembly: {

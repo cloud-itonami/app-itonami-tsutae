@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-tsutae under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objDeviceOrder = defineObject({
   apiName: "DeviceOrder",
   displayName: "Device Order",
   pluralDisplayName: "Device Orders",
-  description: "A purchase order for one or more Tsutae handheld communication devices, tracking quantity, destination, and fulfillment status.",
+  description: "A customer or internal order for a Tsutae handheld communication device, tracking procurement through production.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    orderNumber: str(),
+    orderCode: str(),
     quantity: int(),
-    destinationRegion: str(),
-    orderTimestamp: ts(),
-    fulfilled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requestedDeliveryDate: ts(),
+    orderStatus: str(),
+    isPriority: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +155,24 @@ export const objChassisAssembly = defineObject({
   apiName: "ChassisAssembly",
   displayName: "Chassis Assembly",
   pluralDisplayName: "Chassis Assemblys",
-  description: "A physical chassis unit produced via HPDC Al casting (igata process), tracking material lot, dimensional tolerance, and assembly stage.",
+  description: "A physical chassis assembly record for a Tsutae device, tracking HPDC aluminum chassis fabrication and attachment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    materialLot: str(),
-    toleranceSpec: str(),
-    assemblyStage: str(),
+    serialNumber: str(),
+    chassisBatchId: str(),
     assemblyTimestamp: ts(),
-    defectFlag: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    displayAttachmentVerified: bool(),
+    chassisGrade: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +182,24 @@ export const objPcbSmtRecord = defineObject({
   apiName: "PcbSmtRecord",
   displayName: "PCB SMT Record",
   pluralDisplayName: "PCB SMT Records",
-  description: "Printed circuit board surface-mount technology production record tracking component placement, reflow profile, and AOI inspection results.",
+  description: "A printed circuit board surface-mount technology record tracking component placement and soldering for a Tsutae device.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    boardRevision: str(),
-    componentCount: int(),
-    reflowPeakTemp: dbl(),
-    aoiPass: bool(),
+    pcbBatchId: str(),
     smtTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    aoiInspectionResult: str(),
+    defectCount: int(),
+    isAoiPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +209,24 @@ export const objFirmwareLoadRecord = defineObject({
   apiName: "FirmwareLoadRecord",
   displayName: "Firmware Load Record",
   pluralDisplayName: "Firmware Load Records",
-  description: "Firmware flashing record for a device unit, tracking bootloader version, attestation signature, and load verification status.",
+  description: "A record of firmware flashing and attestation verification for a Tsutae device.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bootloaderVersion: str(),
-    attestationSignature: str(),
-    loadDurationMs: int(),
+    firmwareVersion: str(),
     loadTimestamp: ts(),
-    verified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    attestationDigest: str(),
+    attestationVerified: bool(),
+    bootloaderLocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +236,24 @@ export const objFinalQcRecord = defineObject({
   apiName: "FinalQcRecord",
   displayName: "Final QC Record",
   pluralDisplayName: "Final QC Records",
-  description: "Final quality control inspection record for a completed device, covering display attachment, functional tests, and cosmetic grading.",
+  description: "A final quality control record for a completed Tsutae device, capturing inspection results and disposition.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    qcGrade: str(),
-    testPassCount: int(),
-    testFailCount: int(),
     qcTimestamp: ts(),
-    qcPassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    qcGrade: str(),
+    qcResult: str(),
+    inspectionScore: dbl(),
+    isPackagingApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +263,31 @@ export const objRecyclingIntake = defineObject({
   apiName: "RecyclingIntake",
   displayName: "Recycling Intake",
   pluralDisplayName: "Recycling Intakes",
-  description: "End-of-life device intake record for Kanayama EOL aluminum recovery, tracking material composition and recovery yield.",
+  description: "A record of device recycling intake, tracking end-of-life device return and material recovery.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    deviceSerial: str(),
-    recoveryYield: dbl(),
     intakeTimestamp: ts(),
-    hazardousMaterial: bool(),
-    recoveryMethod: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    recoveryRate: dbl(),
+    recyclingCertificateId: str(),
+    deviceCondition: str(),
+    isCertificateIssued: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDeviceOrderContainsChassis = defineLink({
-  apiName: "deviceOrderContainsChassis",
+export const linkDeviceOrderContainsChassisAssembly = defineLink({
+  apiName: "deviceOrderContainsChassisAssembly",
   one: {
     object: objDeviceOrder,
     metadata: {
@@ -247,77 +309,77 @@ export const linkDeviceOrderContainsChassis = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkChassisAssemblyReceivesPcb = defineLink({
-  apiName: "chassisAssemblyReceivesPcb",
+export const linkChassisAssemblyHasPcbSmtRecord = defineLink({
+  apiName: "chassisAssemblyHasPcbSmtRecord",
   one: {
     object: objChassisAssembly,
     metadata: {
-      apiName: "pcbRecords",
-      displayName: "pcbRecords",
-      pluralDisplayName: "pcbRecords",
+      apiName: "pcbSmtRecords",
+      displayName: "pcbSmtRecords",
+      pluralDisplayName: "pcbSmtRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPcbSmtRecord,
     metadata: {
-      apiName: "parentChassis",
-      displayName: "parentChassis",
-      pluralDisplayName: "parentChassis",
+      apiName: "parentChassisAssembly",
+      displayName: "parentChassisAssembly",
+      pluralDisplayName: "parentChassisAssembly",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPcbRecordFlashedWithFirmware = defineLink({
-  apiName: "pcbRecordFlashedWithFirmware",
+export const linkPcbSmtRecordHasFirmwareLoadRecord = defineLink({
+  apiName: "pcbSmtRecordHasFirmwareLoadRecord",
   one: {
     object: objPcbSmtRecord,
     metadata: {
-      apiName: "firmwareRecords",
-      displayName: "firmwareRecords",
-      pluralDisplayName: "firmwareRecords",
+      apiName: "firmwareLoadRecords",
+      displayName: "firmwareLoadRecords",
+      pluralDisplayName: "firmwareLoadRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFirmwareLoadRecord,
     metadata: {
-      apiName: "parentPcb",
-      displayName: "parentPcb",
-      pluralDisplayName: "parentPcb",
+      apiName: "parentPcbSmtRecord",
+      displayName: "parentPcbSmtRecord",
+      pluralDisplayName: "parentPcbSmtRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFirmwareRecordInspectedAtQc = defineLink({
-  apiName: "firmwareRecordInspectedAtQc",
+export const linkFirmwareLoadRecordHasFinalQcRecord = defineLink({
+  apiName: "firmwareLoadRecordHasFinalQcRecord",
   one: {
     object: objFirmwareLoadRecord,
     metadata: {
-      apiName: "qcRecords",
-      displayName: "qcRecords",
-      pluralDisplayName: "qcRecords",
+      apiName: "finalQcRecords",
+      displayName: "finalQcRecords",
+      pluralDisplayName: "finalQcRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFinalQcRecord,
     metadata: {
-      apiName: "parentFirmware",
-      displayName: "parentFirmware",
-      pluralDisplayName: "parentFirmware",
+      apiName: "parentFirmwareLoadRecord",
+      displayName: "parentFirmwareLoadRecord",
+      pluralDisplayName: "parentFirmwareLoadRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkQcRecordRecycledAtIntake = defineLink({
-  apiName: "qcRecordRecycledAtIntake",
+export const linkFinalQcRecordHasRecyclingIntake = defineLink({
+  apiName: "finalQcRecordHasRecyclingIntake",
   one: {
     object: objFinalQcRecord,
     metadata: {
@@ -330,26 +392,72 @@ export const linkQcRecordRecycledAtIntake = defineLink({
   toMany: {
     object: objRecyclingIntake,
     metadata: {
-      apiName: "parentQc",
-      displayName: "parentQc",
-      pluralDisplayName: "parentQc",
+      apiName: "parentFinalQcRecord",
+      displayName: "parentFinalQcRecord",
+      pluralDisplayName: "parentFinalQcRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "tsutaeDeviceManufacturingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "tsutaeDeviceManufacturingGovernedRecords",
+      displayName: "tsutaeDeviceManufacturingGovernedRecords",
+      pluralDisplayName: "tsutaeDeviceManufacturingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeviceOrder,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "tsutaeDeviceManufacturingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "tsutaeDeviceManufacturingDomainItems",
+      displayName: "tsutaeDeviceManufacturingDomainItems",
+      pluralDisplayName: "tsutaeDeviceManufacturingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeviceOrder,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterDeviceOrder = defineCreateObjectAction({
   objectType: objDeviceOrder,
   apiName: "register-device-order",
   displayName: "Register Device Order",
-  description: "Creates a new DeviceOrder record from an incoming purchase order, validating quantity and destination region against the production ledger.",
+  description: "Registers a new device order into the Tsutae production pipeline, assigning an order code and setting initial status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderNumber: reqStr(),
+    orderCode: reqStr(),
     quantity: reqInt(),
-    destinationRegion: reqStr(),
+    requestedDeliveryDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +470,13 @@ export const actionCompleteChassisAssembly = defineCreateObjectAction({
   objectType: objChassisAssembly,
   apiName: "complete-chassis-assembly",
   displayName: "Complete Chassis Assembly",
-  description: "Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.",
+  description: "Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    materialLot: reqStr(),
-    toleranceSpec: reqStr(),
-    assemblyStage: reqStr(),
+    serialNumber: reqStr(),
+    chassisBatchId: reqStr(),
+    assemblyTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +489,13 @@ export const actionPassAoiInspection = defineCreateObjectAction({
   objectType: objPcbSmtRecord,
   apiName: "pass-aoi-inspection",
   displayName: "Pass AOI Inspection",
-  description: "Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.",
+  description: "Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    boardRevision: reqStr(),
-    componentCount: reqInt(),
-    reflowPeakTemp: reqDbl(),
+    pcbBatchId: reqStr(),
+    smtTimestamp: reqTs(),
+    aoiInspectionResult: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +508,13 @@ export const actionVerifyFirmwareAttestation = defineCreateObjectAction({
   objectType: objFirmwareLoadRecord,
   apiName: "verify-firmware-attestation",
   displayName: "Verify Firmware Attestation",
-  description: "Validates the cryptographic attestation signature on a FirmwareLoadRecord against the device attestation lexicon and marks it as verified.",
+  description: "Verifies the firmware attestation digest for a firmware load record and records the verification outcome.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bootloaderVersion: reqStr(),
-    attestationSignature: reqStr(),
-    loadDurationMs: reqInt(),
+    firmwareVersion: reqStr(),
+    loadTimestamp: reqTs(),
+    attestationDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +527,13 @@ export const actionGradeFinalQc = defineCreateObjectAction({
   objectType: objFinalQcRecord,
   apiName: "grade-final-qc",
   displayName: "Grade Final QC",
-  description: "Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.",
+  description: "Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    qcTimestamp: reqTs(),
     qcGrade: reqStr(),
-    testPassCount: reqInt(),
-    testFailCount: reqInt(),
+    qcResult: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +546,13 @@ export const actionLogRecyclingIntake = defineCreateObjectAction({
   objectType: objRecyclingIntake,
   apiName: "log-recycling-intake",
   displayName: "Log Recycling Intake",
-  description: "Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.",
+  description: "Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    deviceSerial: reqStr(),
-    recoveryYield: reqDbl(),
     intakeTimestamp: reqTs(),
+    recoveryRate: reqDbl(),
+    recyclingCertificateId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -2,7 +2,7 @@
   "actionTypes": {
     "complete-chassis-assembly": {
       "apiName": "complete-chassis-assembly",
-      "description": "Marks a ChassisAssembly as completed after HPDC casting and dimensional verification, advancing it to the PCB SMT stage.",
+      "description": "Marks a chassis assembly as complete, verifying display attachment and assigning a quality grade.",
       "displayName": "Complete Chassis Assembly",
       "operations": [
         {
@@ -11,21 +11,39 @@
         }
       ],
       "parameters": {
-        "assemblyStage": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AssemblyStage",
-          "required": true,
-          "typeClasses": []
-        },
         "assemblyTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "AssemblyTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chassisBatchId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChassisBatchId",
+          "required": true,
+          "typeClasses": []
+        },
+        "chassisGrade": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChassisGrade",
           "required": false,
           "typeClasses": []
         },
@@ -38,12 +56,12 @@
           "required": true,
           "typeClasses": []
         },
-        "defectFlag": {
+        "displayAttachmentVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "DefectFlag",
+          "displayName": "DisplayAttachmentVerified",
           "required": false,
           "typeClasses": []
         },
@@ -127,21 +145,30 @@
             }
           }
         },
-        "materialLot": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MaterialLot",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "toleranceSpec": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ToleranceSpec",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "serialNumber": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SerialNumber",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "grade-final-qc": {
       "apiName": "grade-final-qc",
-      "description": "Assigns a cosmetic and functional grade to a FinalQcRecord based on test pass/fail counts and display attachment inspection results.",
+      "description": "Assigns a final quality control grade and inspection score to a completed device, determining packaging approval.",
       "displayName": "Grade Final QC",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,6 +303,33 @@
             }
           }
         },
+        "inspectionScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "InspectionScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "isPackagingApproved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPackagingApproved",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "qcGrade": {
           "dataType": {
             "type": "string"
@@ -276,13 +339,13 @@
           "required": true,
           "typeClasses": []
         },
-        "qcPassed": {
+        "qcResult": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "QcPassed",
-          "required": false,
+          "displayName": "QcResult",
+          "required": true,
           "typeClasses": []
         },
         "qcTimestamp": {
@@ -291,25 +354,16 @@
           },
           "description": "",
           "displayName": "QcTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "testFailCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TestFailCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "testPassCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TestPassCount",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "log-recycling-intake": {
       "apiName": "log-recycling-intake",
-      "description": "Registers an end-of-life device into the Kanayama EOL aluminum recovery pipeline, recording material composition and initiating recovery yield tracking.",
+      "description": "Logs a device recycling intake event, recording material recovery rate and issuing a recycling certificate.",
       "displayName": "Log Recycling Intake",
       "operations": [
         {
@@ -345,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,13 +417,13 @@
           "required": true,
           "typeClasses": []
         },
-        "deviceSerial": {
+        "deviceCondition": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeviceSerial",
-          "required": true,
+          "displayName": "DeviceCondition",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -443,15 +506,6 @@
             }
           }
         },
-        "hazardousMaterial": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HazardousMaterial",
-          "required": false,
-          "typeClasses": []
-        },
         "intakeTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -461,22 +515,49 @@
           "required": true,
           "typeClasses": []
         },
-        "recoveryMethod": {
+        "isCertificateIssued": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsCertificateIssued",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecoveryMethod",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "recoveryYield": {
+        "recoveryRate": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RecoveryYield",
+          "displayName": "RecoveryRate",
           "required": true,
+          "typeClasses": []
+        },
+        "recyclingCertificateId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RecyclingCertificateId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +584,7 @@
     },
     "pass-aoi-inspection": {
       "apiName": "pass-aoi-inspection",
-      "description": "Records a successful automated optical inspection result on a PcbSmtRecord, setting the aoiPass flag and enabling firmware load.",
+      "description": "Records a passed automated optical inspection result for a PCB SMT record, updating defect counts and inspection status.",
       "displayName": "Pass AOI Inspection",
       "operations": [
         {
@@ -512,31 +593,22 @@
         }
       ],
       "parameters": {
-        "aoiPass": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "AoiPass",
-          "required": false,
-          "typeClasses": []
-        },
-        "boardRevision": {
+        "aoiInspectionResult": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BoardRevision",
+          "displayName": "AoiInspectionResult",
           "required": true,
           "typeClasses": []
         },
-        "componentCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ComponentCount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -546,6 +618,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "defectCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DefectCount",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -628,13 +709,40 @@
             }
           }
         },
-        "reflowPeakTemp": {
+        "isAoiPassed": {
           "dataType": {
-            "type": "double"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ReflowPeakTemp",
+          "displayName": "IsAoiPassed",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pcbBatchId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PcbBatchId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "smtTimestamp": {
@@ -643,7 +751,7 @@
           },
           "description": "",
           "displayName": "SmtTimestamp",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +778,7 @@
     },
     "register-device-order": {
       "apiName": "register-device-order",
-      "description": "Creates a new DeviceOrder record from an incoming purchase order, validating quantity and destination region against the production ledger.",
+      "description": "Registers a new device order into the Tsutae production pipeline, assigning an order code and setting initial status.",
       "displayName": "Register Device Order",
       "operations": [
         {
@@ -679,21 +787,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "destinationRegion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DestinationRegion",
           "required": true,
           "typeClasses": []
         },
@@ -742,15 +850,6 @@
             }
           }
         },
-        "fulfilled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Fulfilled",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -786,21 +885,39 @@
             }
           }
         },
-        "orderNumber": {
+        "isPriority": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPriority",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrderNumber",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderCode",
           "required": true,
           "typeClasses": []
         },
-        "orderTimestamp": {
+        "orderStatus": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OrderTimestamp",
+          "displayName": "OrderStatus",
           "required": false,
           "typeClasses": []
         },
@@ -810,6 +927,24 @@
           },
           "description": "",
           "displayName": "Quantity",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedDeliveryDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RequestedDeliveryDate",
           "required": true,
           "typeClasses": []
         },
@@ -837,7 +972,7 @@
     },
     "verify-firmware-attestation": {
       "apiName": "verify-firmware-attestation",
-      "description": "Validates the cryptographic attestation signature on a FirmwareLoadRecord against the device attestation lexicon and marks it as verified.",
+      "description": "Verifies the firmware attestation digest for a firmware load record and records the verification outcome.",
       "displayName": "Verify Firmware Attestation",
       "operations": [
         {
@@ -846,22 +981,40 @@
         }
       ],
       "parameters": {
-        "attestationSignature": {
+        "attestationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationSignature",
+          "displayName": "AttestationDigest",
           "required": true,
           "typeClasses": []
         },
-        "bootloaderVersion": {
+        "attestationVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AttestationVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "bootloaderLocked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "BootloaderLocked",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BootloaderVersion",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -918,6 +1071,15 @@
             }
           }
         },
+        "firmwareVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FirmwareVersion",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -953,21 +1115,30 @@
             }
           }
         },
-        "loadDurationMs": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "LoadDurationMs",
-          "required": true,
-          "typeClasses": []
-        },
         "loadTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LoadTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -988,15 +1159,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Verified",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-firmware-attestation",
@@ -1005,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-tsutae under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ChassisAssembly": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1128,15 +1282,15 @@
           "cardinality": "ONE",
           "displayName": "parentOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeviceOrder.device-order-contains-chassis.ChassisAssembly",
+          "linkTypeRid": "ri.DeviceOrder.device-order-contains-chassis-assembly.ChassisAssembly",
           "objectTypeApiName": "DeviceOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "pcbRecords",
+          "apiName": "pcbSmtRecords",
           "cardinality": "MANY",
-          "displayName": "pcbRecords",
-          "linkTypeRid": "ri.ChassisAssembly.chassis-assembly-receives-pcb.PcbSmtRecord",
+          "displayName": "pcbSmtRecords",
+          "linkTypeRid": "ri.ChassisAssembly.chassis-assembly-has-pcb-smt-record.PcbSmtRecord",
           "objectTypeApiName": "PcbSmtRecord",
           "status": "ACTIVE"
         }
@@ -1145,7 +1299,7 @@
         "aliases": [],
         "apiName": "ChassisAssembly",
         "datasources": [],
-        "description": "A physical chassis unit produced via HPDC Al casting (igata process), tracking material lot, dimensional tolerance, and assembly stage.",
+        "description": "A physical chassis assembly record for a Tsutae device, tracking HPDC aluminum chassis fabrication and attachment.",
         "displayName": "Chassis Assembly",
         "icon": {
           "color": "#2D72D2",
@@ -1155,24 +1309,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assemblyStage": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AssemblyStage",
-            "rid": "ri.ChassisAssembly.assemblyStage",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "assemblyTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "AssemblyTimestamp",
             "rid": "ri.ChassisAssembly.assemblyTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ChassisAssembly.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chassisBatchId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChassisBatchId",
+            "rid": "ri.ChassisAssembly.chassisBatchId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chassisGrade": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChassisGrade",
+            "rid": "ri.ChassisAssembly.chassisGrade",
             "status": {
               "type": "active"
             },
@@ -1191,12 +1369,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "defectFlag": {
+          "displayAttachmentVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "DefectFlag",
-            "rid": "ri.ChassisAssembly.defectFlag",
+            "displayName": "DisplayAttachmentVerified",
+            "rid": "ri.ChassisAssembly.displayAttachmentVerified",
             "status": {
               "type": "active"
             },
@@ -1251,24 +1429,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "materialLot": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MaterialLot",
-            "rid": "ri.ChassisAssembly.materialLot",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ChassisAssembly.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "toleranceSpec": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ToleranceSpec",
-            "rid": "ri.ChassisAssembly.toleranceSpec",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ChassisAssembly.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "serialNumber": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SerialNumber",
+            "rid": "ri.ChassisAssembly.serialNumber",
             "status": {
               "type": "active"
             },
@@ -1309,7 +1499,7 @@
     "DeviceOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1321,8 +1511,26 @@
           "apiName": "chassisAssemblies",
           "cardinality": "MANY",
           "displayName": "chassisAssemblies",
-          "linkTypeRid": "ri.DeviceOrder.device-order-contains-chassis.ChassisAssembly",
+          "linkTypeRid": "ri.DeviceOrder.device-order-contains-chassis-assembly.ChassisAssembly",
           "objectTypeApiName": "ChassisAssembly",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsutae-device-manufacturing-to-repository-anchor.DeviceOrder",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsutae-device-manufacturing-to-canonical-parent.DeviceOrder",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1330,7 +1538,7 @@
         "aliases": [],
         "apiName": "DeviceOrder",
         "datasources": [],
-        "description": "A purchase order for one or more Tsutae handheld communication devices, tracking quantity, destination, and fulfillment status.",
+        "description": "A customer or internal order for a Tsutae handheld communication device, tracking procurement through production.",
         "displayName": "Device Order",
         "icon": {
           "color": "#2D72D2",
@@ -1340,24 +1548,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DeviceOrder.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeviceOrder.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "destinationRegion": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DestinationRegion",
-            "rid": "ri.DeviceOrder.destinationRegion",
+            "displayName": "CreatedAt",
+            "rid": "ri.DeviceOrder.createdAt",
             "status": {
               "type": "active"
             },
@@ -1400,18 +1608,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fulfilled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Fulfilled",
-            "rid": "ri.DeviceOrder.fulfilled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1424,24 +1620,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderNumber": {
+          "isPriority": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "OrderNumber",
-            "rid": "ri.DeviceOrder.orderNumber",
+            "displayName": "IsPriority",
+            "rid": "ri.DeviceOrder.isPriority",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "OrderTimestamp",
-            "rid": "ri.DeviceOrder.orderTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeviceOrder.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "orderCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrderCode",
+            "rid": "ri.DeviceOrder.orderCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "orderStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrderStatus",
+            "rid": "ri.DeviceOrder.orderStatus",
             "status": {
               "type": "active"
             },
@@ -1454,6 +1674,30 @@
             },
             "displayName": "Quantity",
             "rid": "ri.DeviceOrder.quantity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeviceOrder.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestedDeliveryDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RequestedDeliveryDate",
+            "rid": "ri.DeviceOrder.requestedDeliveryDate",
             "status": {
               "type": "active"
             },
@@ -1494,7 +1738,7 @@
     "FinalQcRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1503,11 +1747,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentFirmware",
+          "apiName": "parentFirmwareLoadRecord",
           "cardinality": "ONE",
-          "displayName": "parentFirmware",
+          "displayName": "parentFirmwareLoadRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FirmwareLoadRecord.firmware-record-inspected-at-qc.FinalQcRecord",
+          "linkTypeRid": "ri.FirmwareLoadRecord.firmware-load-record-has-final-qc-record.FinalQcRecord",
           "objectTypeApiName": "FirmwareLoadRecord",
           "status": "ACTIVE"
         },
@@ -1515,7 +1759,7 @@
           "apiName": "recyclingIntakes",
           "cardinality": "MANY",
           "displayName": "recyclingIntakes",
-          "linkTypeRid": "ri.FinalQcRecord.qc-record-recycled-at-intake.RecyclingIntake",
+          "linkTypeRid": "ri.FinalQcRecord.final-qc-record-has-recycling-intake.RecyclingIntake",
           "objectTypeApiName": "RecyclingIntake",
           "status": "ACTIVE"
         }
@@ -1524,7 +1768,7 @@
         "aliases": [],
         "apiName": "FinalQcRecord",
         "datasources": [],
-        "description": "Final quality control inspection record for a completed device, covering display attachment, functional tests, and cosmetic grading.",
+        "description": "A final quality control record for a completed Tsutae device, capturing inspection results and disposition.",
         "displayName": "Final QC Record",
         "icon": {
           "color": "#2D72D2",
@@ -1534,6 +1778,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FinalQcRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1594,6 +1850,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "inspectionScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "InspectionScore",
+            "rid": "ri.FinalQcRecord.inspectionScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isPackagingApproved": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsPackagingApproved",
+            "rid": "ri.FinalQcRecord.isPackagingApproved",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FinalQcRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "qcGrade": {
             "dataType": {
               "type": "string"
@@ -1606,12 +1898,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "qcPassed": {
+          "qcResult": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "QcPassed",
-            "rid": "ri.FinalQcRecord.qcPassed",
+            "displayName": "QcResult",
+            "rid": "ri.FinalQcRecord.qcResult",
             "status": {
               "type": "active"
             },
@@ -1630,24 +1922,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "testFailCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TestFailCount",
-            "rid": "ri.FinalQcRecord.testFailCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "testPassCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TestPassCount",
-            "rid": "ri.FinalQcRecord.testPassCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FinalQcRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1688,7 +1968,7 @@
     "FirmwareLoadRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1697,19 +1977,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentPcb",
+          "apiName": "parentPcbSmtRecord",
           "cardinality": "ONE",
-          "displayName": "parentPcb",
+          "displayName": "parentPcbSmtRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PcbSmtRecord.pcb-record-flashed-with-firmware.FirmwareLoadRecord",
+          "linkTypeRid": "ri.PcbSmtRecord.pcb-smt-record-has-firmware-load-record.FirmwareLoadRecord",
           "objectTypeApiName": "PcbSmtRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "qcRecords",
+          "apiName": "finalQcRecords",
           "cardinality": "MANY",
-          "displayName": "qcRecords",
-          "linkTypeRid": "ri.FirmwareLoadRecord.firmware-record-inspected-at-qc.FinalQcRecord",
+          "displayName": "finalQcRecords",
+          "linkTypeRid": "ri.FirmwareLoadRecord.firmware-load-record-has-final-qc-record.FinalQcRecord",
           "objectTypeApiName": "FinalQcRecord",
           "status": "ACTIVE"
         }
@@ -1718,7 +1998,7 @@
         "aliases": [],
         "apiName": "FirmwareLoadRecord",
         "datasources": [],
-        "description": "Firmware flashing record for a device unit, tracking bootloader version, attestation signature, and load verification status.",
+        "description": "A record of firmware flashing and attestation verification for a Tsutae device.",
         "displayName": "Firmware Load Record",
         "icon": {
           "color": "#2D72D2",
@@ -1728,24 +2008,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attestationSignature": {
+          "attestationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationSignature",
-            "rid": "ri.FirmwareLoadRecord.attestationSignature",
+            "displayName": "AttestationDigest",
+            "rid": "ri.FirmwareLoadRecord.attestationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bootloaderVersion": {
+          "attestationVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AttestationVerified",
+            "rid": "ri.FirmwareLoadRecord.attestationVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bootloaderLocked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "BootloaderLocked",
+            "rid": "ri.FirmwareLoadRecord.bootloaderLocked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BootloaderVersion",
-            "rid": "ri.FirmwareLoadRecord.bootloaderVersion",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FirmwareLoadRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1800,6 +2104,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "firmwareVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FirmwareVersion",
+            "rid": "ri.FirmwareLoadRecord.firmwareVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1812,24 +2128,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "loadDurationMs": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "LoadDurationMs",
-            "rid": "ri.FirmwareLoadRecord.loadDurationMs",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "loadTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LoadTimestamp",
             "rid": "ri.FirmwareLoadRecord.loadTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FirmwareLoadRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FirmwareLoadRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1859,18 +2187,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verified": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Verified",
-            "rid": "ri.FirmwareLoadRecord.verified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.FirmwareLoadRecord",
@@ -1882,7 +2198,7 @@
     "PcbSmtRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1891,19 +2207,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentChassis",
+          "apiName": "parentChassisAssembly",
           "cardinality": "ONE",
-          "displayName": "parentChassis",
+          "displayName": "parentChassisAssembly",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ChassisAssembly.chassis-assembly-receives-pcb.PcbSmtRecord",
+          "linkTypeRid": "ri.ChassisAssembly.chassis-assembly-has-pcb-smt-record.PcbSmtRecord",
           "objectTypeApiName": "ChassisAssembly",
           "status": "ACTIVE"
         },
         {
-          "apiName": "firmwareRecords",
+          "apiName": "firmwareLoadRecords",
           "cardinality": "MANY",
-          "displayName": "firmwareRecords",
-          "linkTypeRid": "ri.PcbSmtRecord.pcb-record-flashed-with-firmware.FirmwareLoadRecord",
+          "displayName": "firmwareLoadRecords",
+          "linkTypeRid": "ri.PcbSmtRecord.pcb-smt-record-has-firmware-load-record.FirmwareLoadRecord",
           "objectTypeApiName": "FirmwareLoadRecord",
           "status": "ACTIVE"
         }
@@ -1912,7 +2228,7 @@
         "aliases": [],
         "apiName": "PcbSmtRecord",
         "datasources": [],
-        "description": "Printed circuit board surface-mount technology production record tracking component placement, reflow profile, and AOI inspection results.",
+        "description": "A printed circuit board surface-mount technology record tracking component placement and soldering for a Tsutae device.",
         "displayName": "PCB SMT Record",
         "icon": {
           "color": "#2D72D2",
@@ -1922,36 +2238,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "aoiPass": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "AoiPass",
-            "rid": "ri.PcbSmtRecord.aoiPass",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "boardRevision": {
+          "aoiInspectionResult": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BoardRevision",
-            "rid": "ri.PcbSmtRecord.boardRevision",
+            "displayName": "AoiInspectionResult",
+            "rid": "ri.PcbSmtRecord.aoiInspectionResult",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "componentCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ComponentCount",
-            "rid": "ri.PcbSmtRecord.componentCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PcbSmtRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1964,6 +2268,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PcbSmtRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "defectCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DefectCount",
+            "rid": "ri.PcbSmtRecord.defectCount",
             "status": {
               "type": "active"
             },
@@ -2018,12 +2334,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reflowPeakTemp": {
+          "isAoiPassed": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "ReflowPeakTemp",
-            "rid": "ri.PcbSmtRecord.reflowPeakTemp",
+            "displayName": "IsAoiPassed",
+            "rid": "ri.PcbSmtRecord.isAoiPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PcbSmtRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pcbBatchId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PcbBatchId",
+            "rid": "ri.PcbSmtRecord.pcbBatchId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PcbSmtRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2076,7 +2428,7 @@
     "RecyclingIntake": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2085,11 +2437,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentQc",
+          "apiName": "parentFinalQcRecord",
           "cardinality": "ONE",
-          "displayName": "parentQc",
+          "displayName": "parentFinalQcRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FinalQcRecord.qc-record-recycled-at-intake.RecyclingIntake",
+          "linkTypeRid": "ri.FinalQcRecord.final-qc-record-has-recycling-intake.RecyclingIntake",
           "objectTypeApiName": "FinalQcRecord",
           "status": "ACTIVE"
         }
@@ -2098,7 +2450,7 @@
         "aliases": [],
         "apiName": "RecyclingIntake",
         "datasources": [],
-        "description": "End-of-life device intake record for Kanayama EOL aluminum recovery, tracking material composition and recovery yield.",
+        "description": "A record of device recycling intake, tracking end-of-life device return and material recovery.",
         "displayName": "Recycling Intake",
         "icon": {
           "color": "#2D72D2",
@@ -2108,6 +2460,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RecyclingIntake.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2120,12 +2484,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deviceSerial": {
+          "deviceCondition": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeviceSerial",
-            "rid": "ri.RecyclingIntake.deviceSerial",
+            "displayName": "DeviceCondition",
+            "rid": "ri.RecyclingIntake.deviceCondition",
             "status": {
               "type": "active"
             },
@@ -2180,18 +2544,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hazardousMaterial": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HazardousMaterial",
-            "rid": "ri.RecyclingIntake.hazardousMaterial",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "intakeTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -2204,24 +2556,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recoveryMethod": {
+          "isCertificateIssued": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "RecoveryMethod",
-            "rid": "ri.RecyclingIntake.recoveryMethod",
+            "displayName": "IsCertificateIssued",
+            "rid": "ri.RecyclingIntake.isCertificateIssued",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recoveryYield": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RecyclingIntake.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recoveryRate": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "RecoveryYield",
-            "rid": "ri.RecyclingIntake.recoveryYield",
+            "displayName": "RecoveryRate",
+            "rid": "ri.RecyclingIntake.recoveryRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recyclingCertificateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RecyclingCertificateId",
+            "rid": "ri.RecyclingIntake.recyclingCertificateId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RecyclingIntake.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2646,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsutaeDeviceManufacturingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "tsutaeDeviceManufacturingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsutae-device-manufacturing-to-repository-anchor.DeviceOrder",
+          "objectTypeApiName": "DeviceOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsutaeDeviceManufacturingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "tsutaeDeviceManufacturingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsutae-device-manufacturing-to-canonical-parent.DeviceOrder",
+          "objectTypeApiName": "DeviceOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiTsutae",
-    "description": "Ontology for the Tsutae handheld communication device manufacturing lifecycle spanning order intake, chassis assembly, PCB SMT, firmware load, final QC, packaging, and end-of-life recycling.",
+    "description": "Ontology for the Tsutae handheld communication device manufacturing pipeline, covering device orders, chassis assemblies, PCB SMT records, firmware loads, final QC, and recycling intake across a gover",
     "displayName": "Tsutae Device Manufacturing Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsutae-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
